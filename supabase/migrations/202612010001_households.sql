@@ -68,7 +68,7 @@ begin
   for p in select * from jsonb_array_elements(s->'purchases') loop
     if coalesce(length(p->>'id'),0) not between 1 and 150 or p->>'id' = any(purchase_ids) then return false; end if;
     if coalesce(length(trim(p->>'store')),0) not between 1 and 100 or coalesce(length(trim(p->>'name')),0) not between 1 and 120 then return false; end if;
-    if coalesce(p->>'cents','') !~ '^\d+$' or (p->>'cents')::bigint > 100000000 then return false; end if;
+    if p->'cents' is distinct from 'null'::jsonb and (coalesce(p->>'cents','') !~ '^\d+$' or (p->>'cents')::bigint > 100000000) then return false; end if;
     if coalesce(length(p->>'itemId'),0) not between 1 and 120 or coalesce(length(p->>'categoryId'),0) not between 1 and 120 or coalesce(length(p->>'quantity'),0) not between 1 and 60 then return false; end if;
     if p->>'boughtAt' is null then return false; end if;
     perform (p->>'boughtAt')::timestamptz;

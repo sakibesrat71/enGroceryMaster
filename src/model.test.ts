@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { initialState, nextDate, priceToCents, reduce, type Item, type Purchase } from './model'
+import { initialState, money, nextDate, optionalPriceToCents, priceToCents, reduce, type Item, type Purchase } from './model'
 
 const item: Item = { id: 'milk', name: 'Milk', quantity: '2 L', categoryId: 'dairy', bought: false, repeatDays: 7, nextDue: null, createdAt: '2026-12-01T10:00:00Z' }
 const purchase: Purchase = { id: 'purchase-1', itemId: item.id, name: item.name, quantity: item.quantity, categoryId: item.categoryId, store: 'Local market', cents: 450, boughtAt: '2026-12-01T10:00:00Z' }
 const withItem = () => reduce(initialState, { type: 'add', item })
 
 describe('purchase rules', () => {
+  it('records an unknown price separately from a free purchase', () => {
+    const unknown = reduce(withItem(), { type: 'purchase', purchase: { ...purchase, cents: optionalPriceToCents(' ') }, nextDue: null })
+    expect(unknown.items[0].bought).toBe(true)
+    expect(unknown.purchases[0].cents).toBeNull()
+    expect(money(unknown.purchases[0].cents, 'AUD')).toBe('Not recorded')
+    expect(optionalPriceToCents('0')).toBe(0)
+    expect(() => optionalPriceToCents('abc')).toThrow()
+  })
   it('applies a receipt atomically so a bad line cannot partially change the list', () => {
     const before = withItem()
     expect(() => reduce(before, { type: 'batch', actions: [
@@ -35,6 +43,18 @@ describe('purchase rules', () => {
   })
 })
 describe('recurrence and categories', () => {
+  it.each([4, 14])('returns items after a custom %i-day interval', days => {
+    const state = reduce(initialState, { type: 'add', item: { ...item, repeatDays: days } })
+    const from = new Date('2026-12-01T10:00:00Z')
+    const due = nextDate(days, from)!
+    expect(new Date(due).getTime() - from.getTime()).toBe(days * 86400000)
+    const bought = reduce(state, { type: 'purchase', purchase, nextDue: due })
+    expect(reduce(bought, { type: 'restock', ids: [item.id], now: new Date(new Date(due).getTime() - 1).toISOString() }).items[0].bought).toBe(true)
+    expect(reduce(bought, { type: 'restock', ids: [item.id], now: due }).items[0].bought).toBe(false)
+  })
+  it('rejects invalid repeat intervals', () => {
+    for (const days of [0, -1, 1.5, 366, NaN]) expect(() => reduce(withItem(), { type: 'repeat', id: item.id, days, nextDue: null })).toThrow()
+  })
   it('only returns bought staples after their due date', () => {
     const nextDue = '2026-12-08T10:00:00.000Z'
     const bought = reduce(withItem(), { type: 'purchase', purchase, nextDue })

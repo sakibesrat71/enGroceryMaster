@@ -1,5 +1,5 @@
 import { PGlite } from '@electric-sql/pglite'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { initialState, reduce, type Item } from './model'
 
@@ -26,8 +26,11 @@ beforeAll(async () => {
     create function extensions.digest(input text, kind text) returns bytea language sql as $$ select decode(md5(input)||md5(input),'hex') $$;
     create publication supabase_realtime;
   `)
-  const migration = readFileSync(new URL('../supabase/migrations/202612010001_households.sql', import.meta.url), 'utf8').replace('create extension if not exists pgcrypto with schema extensions;', '')
-  await db.exec(migration)
+  const directory = new URL('../supabase/migrations/', import.meta.url)
+  for (const file of readdirSync(directory).filter(name => name.endsWith('.sql')).sort()) {
+    const migration = readFileSync(new URL(file, directory), 'utf8').replace('create extension if not exists pgcrypto with schema extensions;', '')
+    await db.exec(migration)
+  }
   await asUser(owner)
   const result = await db.query<{ id: string }>('select public.create_household($1::jsonb) as id', [JSON.stringify(initialState)])
   household = result.rows[0].id
@@ -82,5 +85,12 @@ describe.sequential('household database isolation and writes', () => {
     expect((await db.query('select public.reserve_receipt_scan($1) as ok', [household])).rows[0]).toEqual({ ok: false })
     await asUser(stranger)
     await expect(db.query('select public.reserve_receipt_scan($1)', [household])).rejects.toThrow('access denied')
+  })
+  it('accepts a bought item with a store and unknown price', async () => {
+    await asUser(owner)
+    const state = reduce(reduce(initialState, { type: 'add', item }), { type: 'purchase', nextDue: null, purchase: { id: 'unknown-price', itemId: item.id, name: item.name, quantity: item.quantity, categoryId: item.categoryId, store: 'Aldi', cents: null, boughtAt: '2026-12-13T10:00:00Z' } })
+    const result = await db.query<{ result: { applied: boolean; state: typeof state } }>('select public.save_household($1,1,$2::jsonb,gen_random_uuid()) as result', [household, JSON.stringify(state)])
+    expect(result.rows[0].result.applied).toBe(true)
+    expect(result.rows[0].result.state.purchases[0].cents).toBeNull()
   })
 })

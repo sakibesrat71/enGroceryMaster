@@ -5,7 +5,7 @@ The device-only version needs no setup. These steps enable the connected househo
 ## 1. Create a Supabase project
 
 1. Create a project at [Supabase](https://supabase.com/dashboard). Keep its database password private.
-2. In the project's SQL Editor, paste and run `supabase/migrations/202612010001_households.sql` once. Alternatively, link the Supabase CLI and run `supabase db push`.
+2. In the project's SQL Editor, run the SQL files in `supabase/migrations/` in filename order, once each. Existing projects should run only migrations they have not applied yet. Alternatively, link the Supabase CLI and run `supabase db push`.
 3. Under Authentication, keep email/password authentication and email confirmation enabled. Configure the Site URL and redirect allowlist for the final HTTPS app URL. For local testing, also allow `http://localhost:5173` and `http://127.0.0.1:5173`.
 4. Confirm that `households` is enabled for Realtime; the migration adds it to the `supabase_realtime` publication.
 5. Copy the Project URL and **publishable key** from the project connection/API settings.
@@ -79,9 +79,9 @@ Before relying on the shared version:
 2. Add different items on both phones at once; confirm both remain.
 3. Go offline, add an item, close/reopen the app, reconnect and confirm sync.
 4. Confirm an unrelated account cannot read the household or join without a valid invitation.
-5. Mark an item bought; verify a blank store or price cannot be submitted.
+5. Mark an item bought; verify a blank store cannot be submitted and a blank price saves as “Not recorded”.
 6. Scan a receipt; review the prices/matches and confirm the selected purchases save once.
-7. Reload from the Home Screen and verify history and the next weekly due date.
+7. Reload from the Home Screen and verify history and the next due date for your chosen repeat interval.
 
 The local test suite covers domain rules, queued sync and PostgreSQL policies. Actual email delivery, Realtime, function deployment, camera behavior on physical iOS/Android devices, Gemini extraction, and Safari offline behavior require these hosted checks.
 

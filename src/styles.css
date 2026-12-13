@@ -26,3 +26,17 @@ main{margin-left:252px;width:calc(100% - 252px)}.topbar{height:77px;display:flex
 .page-heading>div>p:last-child,.receipt-card p,.regular-card p,.empty p,.dialog-top p{color:#718576}
 .field>span{font-size:.875rem}.category-title h2{color:#50694f}.receipt-card>.primary{font-size:.875rem}
 @media(max-width:760px){.page-heading>.primary,.receipt-card>.primary{font-size:0}.stat>div>span{font-size:.7rem}.stat small{font-size:.6rem}.list-filters>select{width:122px;max-width:122px;font-size:.75rem}.search-field input{font-size:.8rem}.repeat-tag{flex-shrink:0}.purchase-row>.text-button{font-size:.75rem}.dialog .primary,.dialog .secondary{font-size:.875rem}.mobile-nav button{font-size:.75rem}}
+
+.repeat-field{padding:16px;background:#f6f9f3;border:1px solid #e9eee4;border-radius:8px;margin-bottom:22px}
+.repeat-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:.875rem;font-weight:500;min-height:26px}
+.repeat-toggle input{accent-color:var(--green);width:18px;height:18px;min-height:18px;margin:0;flex-shrink:0}
+.repeat-toggle>span{flex:1}.repeat-toggle>svg{color:#789766}
+.repeat-field p{font-size:.8rem;color:#718576;line-height:1.7;margin-top:10px}
+.day-wheel{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;border-top:1px solid #e3eadf;padding-top:8px}
+.wheel-prefix,.wheel-suffix{font-size:.95rem;color:#597457;min-width:43px}
+.wheel-prefix{text-align:right}.wheel-drum{position:relative;width:92px;flex-shrink:0}
+.wheel-selection{position:absolute;pointer-events:none;top:80px;left:0;right:0;height:40px;background:#e2ecdd;border-top:1px solid #d5e2ce;border-bottom:1px solid #d5e2ce;border-radius:8px}
+.wheel-scroll{height:200px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;padding:80px 0;position:relative;touch-action:pan-y;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to bottom,transparent,#000 32%,#000 68%,transparent)}
+.wheel-scroll::-webkit-scrollbar{display:none}.wheel-scroll:focus-visible{outline:2px solid #6e9676;outline-offset:4px;border-radius:8px}
+.wheel-number{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:1.3rem;font-variant-numeric:tabular-nums;font-family:'Manrope',sans-serif;color:#8c9e86;cursor:pointer;user-select:none}
+.wheel-number.selected{font-size:1.6rem;font-weight:750;color:#214f32}

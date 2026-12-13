@@ -1,6 +1,6 @@
 export type Category = { id: string; name: string; color: string }
 export type Item = { id: string; name: string; quantity: string; categoryId: string; bought: boolean; repeatDays: number | null; nextDue: string | null; createdAt: string }
-export type Purchase = { id: string; itemId: string; name: string; quantity: string; categoryId: string; store: string; cents: number; boughtAt: string; receiptId?: string }
+export type Purchase = { id: string; itemId: string; name: string; quantity: string; categoryId: string; store: string; cents: number | null; boughtAt: string; receiptId?: string }
 export type GroceryState = { categories: Category[]; items: Item[]; purchases: Purchase[]; currency: string }
 export type Action =
   | { type: 'batch'; actions: Action[] }
@@ -26,6 +26,7 @@ export function reduce(state: GroceryState, action: Action): GroceryState {
   switch (action.type) {
     case 'batch': return action.actions.reduce(reduce, state)
     case 'add': {
+      validateRepeatDays(action.item.repeatDays)
       if (!action.item.name.trim() || !state.categories.some(c => c.id === action.item.categoryId)) throw new Error('Choose a name and category for this item.')
       if (state.items.some(i => i.id === action.item.id)) return state
       return { ...state, items: [...state.items, action.item] }
@@ -42,12 +43,16 @@ export function reduce(state: GroceryState, action: Action): GroceryState {
     }
     case 'purchase': {
       if (state.purchases.some(p => p.id === action.purchase.id)) return state
-      if (!action.purchase.store.trim() || !Number.isSafeInteger(action.purchase.cents) || action.purchase.cents < 0) throw new Error('Enter a store and a valid price.')
+      if (!action.purchase.store.trim()) throw new Error('Enter a store for this purchase.')
+      if (action.purchase.cents !== null && (!Number.isSafeInteger(action.purchase.cents) || action.purchase.cents < 0)) throw new Error('Enter a valid price or leave it blank.')
       if (!state.items.some(i => i.id === action.purchase.itemId)) throw new Error('This item was removed. Add it again before recording a purchase.')
       if (state.items.find(i => i.id === action.purchase.itemId)?.bought) throw new Error('This item has already been bought. Add it back to the list first.')
       return { ...state, items: state.items.map(i => i.id === action.purchase.itemId ? { ...i, bought: true, nextDue: action.nextDue } : i), purchases: [...state.purchases, action.purchase] }
     }
-    case 'repeat': return { ...state, items: state.items.map(i => i.id === action.id ? { ...i, repeatDays: action.days, nextDue: action.nextDue } : i) }
+    case 'repeat': {
+      validateRepeatDays(action.days)
+      return { ...state, items: state.items.map(i => i.id === action.id ? { ...i, repeatDays: action.days, nextDue: action.nextDue } : i) }
+    }
     case 'restock': return { ...state, items: state.items.map(i => action.ids.includes(i.id) && i.bought && (!i.nextDue || i.nextDue <= action.now) ? { ...i, bought: false, nextDue: null } : i) }
     case 'currency': {
       if (state.purchases.length) throw new Error('Currency cannot change once purchases are recorded.')
@@ -65,13 +70,23 @@ export function priceToCents(value: string): number {
 }
 
 export function nextDate(days: number | null, from = new Date()): string | null {
-  if (!days) return null
+  validateRepeatDays(days)
+  if (days === null) return null
   const date = new Date(from)
   date.setDate(date.getDate() + days)
   return date.toISOString()
 }
 
-export function money(cents: number, currency: string) {
+export function validateRepeatDays(days: number | null) {
+  if (days !== null && (!Number.isInteger(days) || days < 1 || days > 365)) throw new Error('Choose a repeat interval from 1 to 365 days, or don’t repeat.')
+}
+
+export function optionalPriceToCents(value: string): number | null {
+  return value.trim() ? priceToCents(value) : null
+}
+
+export function money(cents: number | null, currency: string) {
+  if (cents === null) return 'Not recorded'
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(cents / 100)
 }
 

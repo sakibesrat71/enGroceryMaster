@@ -6,9 +6,9 @@ A shared household shopping app for iPhone, Android, and the web. Built as an in
 
 - Add items with quantities and exactly one user-defined category.
 - Search and filter the list; separate pending and bought items.
-- Require a store and total price before marking an item bought.
+- Require a store when marking an item bought; total price is optional. Unknown prices are recorded as null and excluded from spending totals.
 - Track purchase history and monthly spending using integer cents.
-- Set weekly staples to return seven days after purchase. Due items return when the app opens or while it remains open.
+- Set staples to return 1–365 days after purchase, with a day picker for each item. Due items return when the app opens or while it remains open.
 - Save device lists in IndexedDB and cache the application shell for offline use.
 - Export a JSON backup.
 - Install through Safari's Add to Home Screen or an Android browser.
@@ -26,7 +26,7 @@ Supabase integration is implemented but needs a project and deployment before it
 - Gemini receipt extraction through an authenticated Edge Function, with an editable review screen, manual list matching, and atomic purchase saving.
 - Gemini keys stay on the server. Receipt photos are sent for processing and are **not retained** by this version of the app. Provider data retention is governed by the Gemini service/account terms.
 
-**Not implemented yet:** background push reminders, original receipt storage, account/password recovery UI, and importing backups. Weekly recurrence currently works when the app opens, not as a notification while closed. Cloud and Gemini functionality have not been tested against a live project yet.
+**Not implemented yet:** background push reminders, original receipt storage, account/password recovery UI, and importing backups. Recurring items currently return when the app opens, not as a notification while closed. Cloud and Gemini functionality have not been tested against a live project yet.
 
 ## Run locally
 
