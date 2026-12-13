@@ -64,3 +64,11 @@ main{margin-left:252px;width:calc(100% - 252px)}.topbar{height:77px;display:flex
   .receipt-card>small{margin-top:5px;font-size:.7rem;line-height:1.5;max-width:270px}
 }
 @media(max-width:360px){.stat{gap:5px;padding:10px 4px}.stat-icon{width:24px}.stat-icon svg{width:22px;height:22px}.stat:last-child strong{font-size:.9rem}.thumb-add{width:64vw;height:56px}}
+
+/* Reserve a landing space after the footer, clear of the fixed navigation. */
+.add-dock{display:none}
+@media(max-width:760px){
+  .add-dock{display:block;height:100px}
+  .thumb-add{transition:bottom .18s ease,border-radius .18s ease,box-shadow .18s ease,background .16s}
+  .thumb-add.is-docked{bottom:calc(72px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:none}
+}

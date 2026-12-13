@@ -37,11 +37,26 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [scanning, setScanning] = useState(false)
+  const [addDocked, setAddDocked] = useState(false)
   const [installEvent, setInstallEvent] = useState<(Event & { prompt: () => Promise<void> }) | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW()
   const notify = (text: string) => { setNotice(text); window.setTimeout(() => setNotice(''), 4500) }
   const act = async (fn: () => Promise<unknown>, success?: string) => { try { setError(''); await fn(); if (success) notify(success); return true } catch (e) { setError((e as Error).message); return false } }
+
+  useEffect(() => {
+    if (tab !== 'list' || !ready) { setAddDocked(false); return }
+    const updateDock = () => {
+      const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY
+      setAddDocked(remaining <= 8)
+    }
+    updateDock()
+    window.addEventListener('scroll', updateDock, { passive: true })
+    window.addEventListener('resize', updateDock)
+    const observer = new ResizeObserver(updateDock)
+    observer.observe(document.body)
+    return () => { observer.disconnect(); window.removeEventListener('scroll', updateDock); window.removeEventListener('resize', updateDock) }
+  }, [tab, ready])
 
   useEffect(() => {
     void groceries.open().catch(e => setError(e.message))
@@ -149,9 +164,10 @@ export default function App() {
           {tab === 'settings' && <section className="settings-grid"><div className="content-panel settings-panel"><h2>A home for everything</h2><p>Organize your list with categories that make sense to you.</p><button className="secondary" onClick={() => setModal('categories')}><Settings2 size={16} />Manage categories</button><hr /><h2>Your household</h2><p>{householdId ? 'Your list is connected. Changes sync while both devices are online.' : 'Your list currently lives on this device. Connect a household to shop together.'}</p><button className="secondary" onClick={() => setModal('household')}><Users size={16} />{householdId ? 'Manage household' : 'Connect household'}</button><hr /><h2>Currency</h2><label className="field"><span>Used for every price in your household</span><select disabled={data.purchases.length > 0} value={data.currency} onChange={e => void act(() => groceries.dispatch({ type: 'currency', currency: e.target.value }))}>{['AUD', 'USD', 'GBP', 'EUR', 'BDT', 'CAD', 'NZD', 'INR'].map(c => <option key={c}>{c}</option>)}</select></label>{data.purchases.length > 0 && <small>Currency is fixed after the first purchase so history stays accurate.</small>}</div><div className="content-panel settings-panel"><h2>Take your list with you</h2><p>Install enGroceryMaster on your Home Screen for quick access, including when you’re offline.</p><button className="secondary" onClick={() => setModal('install')}><Download size={16} />Install app</button><hr /><h2>Your data, yours to keep</h2><p>Download your items, categories, and purchase history as a JSON backup.</p><button className="secondary" onClick={exportData}><Download size={16} />Export backup</button>{snapshot.pending > 0 && <><hr /><h2>Pending changes</h2><p>{snapshot.pending} changes are saved here and waiting to sync.</p><button className="secondary" onClick={() => void groceries.sync()}><RefreshCw size={16} />Retry sync</button><button className="text-button danger" onClick={() => { if (window.confirm('Discard ALL unsynced changes on this device and use the household copy? Export a backup first.')) void act(groceries.discardPending) }}>Discard unsynced changes</button></>}</div></section>}
         </>}
         <footer className="page-footer"><span>enGroceryMaster</span><span>A little less remembering. A little more together.</span><button onClick={() => setModal('install')}>Get the app <Download size={12} /></button></footer>
+        {tab === 'list' && ready && <div className="add-dock" aria-hidden="true" />}
       </div>
     </main>
-    {tab === 'list' && ready && <button className="thumb-add" aria-label="Add item to shopping list" title="Add item" onClick={() => setModal('add')}><Plus size={30} strokeWidth={2.5} aria-hidden="true" /></button>}
+    {tab === 'list' && ready && <button className={`thumb-add ${addDocked ? 'is-docked' : ''}`} aria-label="Add item to shopping list" title="Add item" onClick={() => setModal('add')}><Plus size={30} strokeWidth={2.5} aria-hidden="true" /></button>}
     <nav className="mobile-nav" aria-label="Mobile navigation">{[...navigation, { id: 'settings' as Tab, icon: Settings2, title: 'Settings' }].map(({ id, icon: Icon, title }) => <button className={tab === id ? 'active' : ''} key={id} onClick={() => setTab(id)}><Icon size={21} /><span>{id === 'list' ? 'List' : id === 'history' ? 'History' : id === 'repeat' ? 'Regulars' : title}</span></button>)}</nav>
     {notice && <div className="toast" role="status"><Check size={17} />{notice}</div>}
     <input ref={fileRef} type="file" className="visually-hidden" aria-label="Choose receipt photo" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e => void scan(e.target.files?.[0])} />
