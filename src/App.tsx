@@ -151,7 +151,7 @@ export default function App() {
         <footer className="page-footer"><span>enGroceryMaster</span><span>A little less remembering. A little more together.</span><button onClick={() => setModal('install')}>Get the app <Download size={12} /></button></footer>
       </div>
     </main>
-    {tab === 'list' && ready && <button className="thumb-add" aria-label="Add item to shopping list" title="Add item" onClick={() => setModal('add')}><ShoppingBag size={28} strokeWidth={2.3} /><span aria-hidden="true"><Plus size={17} strokeWidth={3} /></span></button>}
+    {tab === 'list' && ready && <button className="thumb-add" aria-label="Add item to shopping list" title="Add item" onClick={() => setModal('add')}><Plus size={30} strokeWidth={2.5} aria-hidden="true" /></button>}
     <nav className="mobile-nav" aria-label="Mobile navigation">{[...navigation, { id: 'settings' as Tab, icon: Settings2, title: 'Settings' }].map(({ id, icon: Icon, title }) => <button className={tab === id ? 'active' : ''} key={id} onClick={() => setTab(id)}><Icon size={21} /><span>{id === 'list' ? 'List' : id === 'history' ? 'History' : id === 'repeat' ? 'Regulars' : title}</span></button>)}</nav>
     {notice && <div className="toast" role="status"><Check size={17} />{notice}</div>}
     <input ref={fileRef} type="file" className="visually-hidden" aria-label="Choose receipt photo" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e => void scan(e.target.files?.[0])} />
